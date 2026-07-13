@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ai Là Triệu Phú - Khoa Học & Lịch Sử</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: radial-gradient(circle, #002244 0%, #000011 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 900px;
+            text-align: center;
+            position: relative;
+        }
+
+        /* Start & End Screen */
+        #start-screen, #end-screen {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 40px;
+            border: 2px solid #ffd700;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+        }
+
+        h1 {
+            color: #ffd700;
+            text-transform: uppercase;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px #000;
+            margin-bottom: 30px;
+        }
+
+        .btn-start {
+            background: linear-gradient(to bottom, #003366, #001122);
+            color: #ffd700;
+            border: 2px solid #ffd700;
+            padding: 15px 40px;
+            font-size: 1.5em;
+            border-radius: 30px;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .btn-start:hover {
+            background: #ffd700;
+            color: #001122;
+            box-shadow: 0 0 15px #ffd700;
+        }
+
+        /* Game Screen */
+        .hidden {
+            display: none !important;
+        }
+
+        #question-box {
+            background: linear-gradient(to bottom, #003366, #001122);
+            border: 2px solid #ffd700;
+            border-radius: 50px;
+            padding: 30px;
+            font-size: 1.4em;
+            margin-bottom: 30px;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.2);
+        }
+
+        .answers-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .answer-btn {
+            background: linear-gradient(to bottom, #003366, #001122);
+            border: 2px solid #ffd700;
+            border-radius: 40px;
+            color: white;
+            padding: 15px 25px;
+            font-size: 1.2em;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .answer-btn:hover:not(:disabled) {
+            background: linear-gradient(to bottom, #005599, #002244);
+            box-shadow: 0 0 10px #ffd700;
+        }
+
+        .answer-btn span {
+            color: #ffd700;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .answer-btn.correct {
+            background: linear-gradient(to bottom, #28a745, #1e7e34) !important;
+            border-color: #34ce57;
+            animation: blink-correct 1s;
+        }
+
+        .answer-btn.wrong {
+            background: linear-gradient(to bottom, #dc3545, #bd2130) !important;
+            border-color: #ff4d4d;
+        }
+
+        /* Modal Info */
+        #info-modal {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .modal-content {
+            background: #001a33;
+            border: 2px solid #ffd700;
+            padding: 30px;
+            border-radius: 15px;
+            width: 80%;
+            text-align: left;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.4);
+        }
+
+        .modal-content h2 {
+            margin-top: 0;
+            color: #ffd700;
+        }
+
+        .youtube-hint {
+            background: #220000;
+            border-left: 5px solid #ff0000;
+            padding: 10px 15px;
+            margin-top: 20px;
+            font-style: italic;
+        }
+
+        .youtube-hint span {
+            color: #ff4d4d;
+            font-weight: bold;
+        }
+
+        .btn-next {
+            display: block;
+            margin: 30px auto 0;
+            background: #ffd700;
+            color: #001122;
+            border: none;
+            padding: 10px 30px;
+            font-size: 1.2em;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-next:hover {
+            background: #ffea00;
+        }
+
+        #status-bar {
+            display: flex;
+            justify-content: space-between;
+            color: #ffd700;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Màn hình bắt đầu -->
+        <div id="start-screen">
+            <h1>Ai Là Triệu Phú<br><small style="font-size: 0.5em; color: white;">Phiên bản: Khám Phá Khoa Học</small></h1>
+            <p style="font-size: 1.2em; margin-bottom: 30px;">Bộ câu hỏi dành cho các nhà khoa học nhí. Hãy cùng nhau vượt qua 10 thử thách!</p>
+            <button class="btn-start" onclick="startGame()">Bắt đầu chơi</button>
+        </div>
+
+        <!-- Màn hình trò chơi -->
+        <div id="game-screen" class="hidden">
+            <div id="status-bar">
+                <span id="question-counter">Câu hỏi: 1/10</span>
+                <span id="score-counter">Điểm: 0</span>
+            </div>
+            
+            <div id="question-box">Đang tải câu hỏi...</div>
+            
+            <div class="answers-grid">
+                <button class="answer-btn" id="btn-0" onclick="checkAnswer(0)"></button>
+                <button class="answer-btn" id="btn-1" onclick="checkAnswer(1)"></button>
+                <button class="answer-btn" id="btn-2" onclick="checkAnswer(2)"></button>
+                <button class="answer-btn" id="btn-3" onclick="checkAnswer(3)"></button>
+            </div>
+        </div>
+
+        <!-- Popup Giải thích -->
+        <div id="info-modal" class="hidden">
+            <div class="modal-content">
+                <h2 id="modal-title">Đáp án</h2>
+                <p id="modal-text" style="font-size: 1.2em; line-height: 1.6;"></p>
+                <div class="youtube-hint">
+                    ▶️ <span>Tìm trên YouTube:</span> <span id="modal-yt" style="color: white; font-weight: normal;"></span>
+                </div>
+                <button class="btn-next" onclick="nextQuestion()">Tiếp tục ❯</button>
+            </div>
+        </div>
+
+        <!-- Màn hình kết thúc -->
+        <div id="end-screen" class="hidden">
+            <h1>Chúc mừng!</h1>
+            <p style="font-size: 1.5em;">Các bạn đã hoàn thành xuất sắc trò chơi.</p>
+            <p id="final-score" style="font-size: 2em; color: #ffd700; font-weight: bold; margin: 20px 0;"></p>
+            <button class="btn-start" onclick="location.reload()">Chơi lại từ đầu</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                q: "Khi đang tắm và phát hiện ra lực đẩy của nước, nhà bác học Archimedes đã sung sướng hét lớn từ gì và chạy thẳng ra đường?",
+                options: ["A: Eureka! (Tìm ra rồi!)", "B: Bingo! (Đúng rồi!)", "C: Oh my god! (Ôi chúa ơi!)", "D: Cứu tôi với!"],
+                answer: 0,
+                exp: "Đức vua giao cho Archimedes kiểm tra xem chiếc vương miện mới có bị pha tạp bạc vào vàng ròng hay không. Khi bước vào bồn tắm và thấy nước tràn ra, ông nhận ra thể tích nước tràn ra chính bằng thể tích phần cơ thể chìm trong nước. Lực đẩy này sau được gọi là Lực đẩy Archimedes.",
+                yt: "Archimedes Eureka nguyên lý lực đẩy"
+            },
+            {
+                q: "Hiện tượng thiên nhiên nào đã gợi ý cho Isaac Newton tìm ra 'Thuyết vạn vật hấp dẫn'?",
+                options: ["A: Một quả dừa rơi trúng đầu", "B: Một quả táo rơi từ trên cây xuống", "C: Một trận mưa đá dữ dội", "D: Hiện tượng nguyệt thực"],
+                answer: 1,
+                exp: "Năm 1665, khi phải nghỉ học về quê tránh dịch bệnh, Newton ngồi trong vườn và thấy một quả táo rơi. Ông tự hỏi tại sao vật luôn rơi thẳng xuống đất mà không bay lên, từ đó phát hiện ra Trái Đất có lực hút mọi vật về tâm của nó (Trọng lực).",
+                yt: "Isaac Newton và quả táo lực hấp dẫn"
+            },
+            {
+                q: "Định lý toán học nổi tiếng mang tên Pythagoras dùng để tính độ dài các cạnh trong loại tam giác nào?",
+                options: ["A: Tam giác đều", "B: Tam giác cân", "C: Tam giác vuông", "D: Tam giác tù"],
+                answer: 2,
+                exp: "Định lý phát biểu: Trong một tam giác vuông, bình phương cạnh huyền bằng tổng bình phương hai cạnh góc vuông. Nó được ứng dụng rộng rãi trong xây dựng, đo đạc và cả trong hệ thống định vị GPS hiện đại.",
+                yt: "Định lý Pythagoras ứng dụng thực tế"
+            },
+            {
+                q: "Galileo Galilei đã dũng cảm bảo vệ quan điểm khoa học nào dù bị tòa án thời bấy giờ cấm đoán?",
+                options: ["A: Trái Đất là trung tâm vũ trụ", "B: Trái Đất hình phẳng", "C: Trái Đất quay quanh Mặt Trời", "D: Mặt Trăng tự phát sáng"],
+                answer: 3,
+                exp: "Thời đó người ta tin Trái Đất đứng yên. Nhờ cải tiến kính viễn vọng, Galileo chứng minh Mặt Trời mới là trung tâm (Thuyết Nhật tâm). Dù bị quản thúc, ông vẫn nói câu nổi tiếng: 'Dù sao thì Trái Đất vẫn quay!'",
+                yt: "Galileo Galilei và cuộc cách mạng thiên văn"
+            },
+            {
+                q: "Nhà bác học Albert Einstein nổi tiếng với công thức vật lý nào đã trở thành biểu tượng của khoa học hiện đại?",
+                options: ["A: F = ma", "B: E = mc²", "C: P = UI", "D: S = vt"],
+                answer: 1,
+                exp: "Đây là công thức của Thuyết Tương Đối, giải thích mối quan hệ giữa Năng lượng (E) và Khối lượng (m). Nó chứng minh một vật chất dù rất nhỏ cũng ẩn chứa năng lượng khổng lồ, là tiền đề cho năng lượng hạt nhân ngày nay.",
+                yt: "Công thức E=mc2 hoạt động như thế nào"
+            },
+            {
+                q: "Nữ bác học Marie Curie là người duy nhất trên thế giới nhận 2 giải Nobel ở hai lĩnh vực khoa học nào?",
+                options: ["A: Toán học và Vật lý", "B: Vật lý và Hóa học", "C: Hóa học và Sinh học", "D: Y học và Hòa bình"],
+                answer: 1,
+                exp: "Bà đã tìm ra hai nguyên tố phóng xạ là Polonium và Radium. Trong Thế chiến I, bà còn tự lái xe chở máy chụp X-quang di động ra chiến trường cứu sống hàng ngàn binh sĩ.",
+                yt: "Cuộc đời Marie Curie và phát minh phóng xạ"
+            },
+            {
+                q: "Để giúp cha làm nghề thu thuế, Blaise Pascal khi 19 tuổi đã phát minh ra thiết bị mang tính cách mạng nào?",
+                options: ["A: Máy tính cơ học đầu tiên", "B: Đồng hồ đeo tay", "C: La bàn nam châm", "D: Bản đồ địa hình"],
+                answer: 0,
+                exp: "Chiếc máy tên là Pascaline, dùng hệ thống bánh răng cơ học quay bằng tay để cộng trừ. Đây chính là 'cụ tổ' của những chiếc máy tính Casio và máy vi tính hiện đại ngày nay.",
+                yt: "Máy tính cơ học Pascaline hoạt động như thế nào"
+            },
+            {
+                q: "Nhờ hiện tượng 'Cảm ứng điện từ' của Michael Faraday, con người đã chế tạo ra thiết bị nào cung cấp nguồn điện cho thế giới?",
+                options: ["A: Pin mặt trời", "B: Máy phát điện", "C: Đèn sợi đốt", "D: Bình ắc quy"],
+                answer: 1,
+                exp: "Faraday phát hiện khi dịch chuyển nam châm qua cuộn dây đồng, dòng điện sẽ xuất hiện. Đây là nền tảng của các nhà máy thủy điện, điện gió ngày nay: dùng sức nước/gió làm quay tuabin sinh ra điện.",
+                yt: "Michael Faraday và thí nghiệm cảm ứng điện từ"
+            },
+            {
+                q: "Trong Thế chiến II, nhà toán học Alan Turing đã chế tạo một cỗ máy đặc biệt để làm gì?",
+                options: ["A: Dự báo thời tiết", "B: Giải mật mã Enigma của quân Đức", "C: Sản xuất vũ khí tự động", "D: Điều khiển máy bay"],
+                answer: 1,
+                exp: "Ông thiết kế máy Bombe để tính toán siêu nhanh, bẻ gãy hệ thống mật mã Enigma phức tạp của quân Đức. Việc này giúp rút ngắn chiến tranh và là nền tảng cho khoa học máy tính hiện đại.",
+                yt: "Alan Turing và cỗ máy giải mã Enigma"
+            },
+            {
+                q: "Stephen Hawking nổi tiếng thế giới nhờ những công trình nghiên cứu đột phá về thực thể bí ẩn nào trong vũ trụ?",
+                options: ["A: Sao Hỏa", "B: Hố đen (Lỗ đen vũ trụ)", "C: Các hành tinh lùn", "D: Sao chổi"],
+                answer: 1,
+                exp: "Ông chứng minh hố đen không hoàn toàn 'đen' mà có phát ra bức xạ nhiệt (Bức xạ Hawking) và cuối cùng có thể bốc hơi biến mất. Tinh thần vươn lên dù mắc bệnh liệt toàn thân của ông là biểu tượng truyền cảm hứng vĩ đại.",
+                yt: "Stephen Hawking giải thích về hố đen"
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let isAnswered = false;
+
+        function startGame() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            isAnswered = false;
+            let q = questions[currentQuestionIndex];
+            
+            document.getElementById('question-counter').innerText = `Câu hỏi: ${currentQuestionIndex + 1}/${questions.length}`;
+            document.getElementById('question-box').innerText = q.q;
+
+            for (let i = 0; i < 4; i++) {
+                let btn = document.getElementById(`btn-${i}`);
+                btn.innerHTML = `<span>${q.options[i].substring(0,2)}</span> ${q.options[i].substring(3)}`;
+                btn.className = 'answer-btn'; // Reset class
+                btn.disabled = false;
+            }
+        }
+
+        function checkAnswer(selectedIndex) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            let q = questions[currentQuestionIndex];
+            let correctIndex = q.answer;
+
+            // Khóa tất cả các nút
+            for (let i = 0; i < 4; i++) {
+                document.getElementById(`btn-${i}`).disabled = true;
+            }
+
+            let selectedBtn = document.getElementById(`btn-${selectedIndex}`);
+            let correctBtn = document.getElementById(`btn-${correctIndex}`);
+
+            if (selectedIndex === correctIndex) {
+                selectedBtn.classList.add('correct');
+                score += 100;
+                document.getElementById('score-counter').innerText = `Điểm: ${score}`;
+                showModal(true, q.exp, q.yt);
+            } else {
+                selectedBtn.classList.add('wrong');
+                correctBtn.classList.add('correct');
+                showModal(false, q.exp, q.yt);
+            }
+        }
+
+        function showModal(isCorrect, explanation, youtubeKeyword) {
+            setTimeout(() => {
+                const modal = document.getElementById('info-modal');
+                const title = document.getElementById('modal-title');
+                
+                if(isCorrect) {
+                    title.innerText = "🎉 CHÍNH XÁC!";
+                    title.style.color = "#34ce57";
+                } else {
+                    title.innerText = "❌ RẤT TIẾC, CHƯA ĐÚNG!";
+                    title.style.color = "#ff4d4d";
+                }
+
+                document.getElementById('modal-text').innerText = explanation;
+                document.getElementById('modal-yt').innerText = youtubeKeyword;
+                
+                modal.classList.remove('hidden');
+            }, 1500); // Đợi 1.5 giây sau khi chọn đáp án để tạo sự hồi hộp
+        }
+
+        function nextQuestion() {
+            document.getElementById('info-modal').classList.add('hidden');
+            currentQuestionIndex++;
+
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                showEndScreen();
+            }
+        }
+
+        function showEndScreen() {
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('end-screen').classList.remove('hidden');
+            document.getElementById('final-score').innerText = `Tổng điểm: ${score} / 1000`;
+        }
+    </script>
+</body>
+</html>
